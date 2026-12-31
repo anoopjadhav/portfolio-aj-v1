@@ -103,7 +103,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .banner-progress-fill {
-        animation: none;
+    .banner-progress {
+        display: none;
     }
 }

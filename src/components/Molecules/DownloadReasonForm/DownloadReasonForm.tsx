@@ -6,6 +6,7 @@ import React, { useId, useState } from 'react'
 import { SubmitHandler, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
+import { useAlertBanner } from '../../../context/AlertBannerContext'
 import { useLocaleAlertBanner } from '../../../context/LocalAlertBannerContext'
 import axiosInstance from '../../../helpers/axios'
 import { fieldA11y, fieldErrorId } from '../../../helpers/fieldA11y'
@@ -32,7 +33,8 @@ const DownloadReasonForm = ({
     closeDialog: () => void
 }) => {
     const { t } = useTranslation()
-    const { showAlertBanner } = useLocaleAlertBanner()
+    const { showAlertBanner: showLocalAlert } = useLocaleAlertBanner()
+    const { showAlertBanner } = useAlertBanner()
     const formId = useId()
     const ids = {
         name: `${formId}-name`,
@@ -91,15 +93,15 @@ const DownloadReasonForm = ({
             })
 
             if (response.data.msg === 'success') {
-                showAlertBanner('success', t('messageSentSuccess'))
                 await onDownload()
                 reset()
                 closeDialog()
+                showAlertBanner('success', t('messageSentSuccess'))
             } else if (response.data.msg === 'fail') {
-                showAlertBanner('error', t('sorryCouldntSendMsg'))
+                showLocalAlert('error', t('sorryCouldntSendMsg'))
             }
         } catch (e: unknown) {
-            showAlertBanner('error', t('sorryCouldntSendMsg'))
+            showLocalAlert('error', t('sorryCouldntSendMsg'))
         } finally {
             setLoading(false)
         }

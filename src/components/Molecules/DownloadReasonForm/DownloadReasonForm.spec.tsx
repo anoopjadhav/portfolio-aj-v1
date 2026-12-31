@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import React from 'react'
+import React, { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import AlertBannerProvider from '../../../context/AlertBannerContext'
 import LocalAlertBannerProvider from '../../../context/LocalAlertBannerContext'
 import axiosInstance from '../../../helpers/axios'
 import TranslationSeed from '../../../testUtils/TranslationSeed'
@@ -12,15 +13,23 @@ const mockOnDownload = vi.fn()
 const mockOnCloseDialog = vi.fn()
 
 const ComponentUnderTest = () => {
+    const [isOpen, setOpen] = useState(true)
     return (
-        <LocalAlertBannerProvider>
-            <TranslationSeed>
-                <DownloadReasonForm
-                    onDownload={mockOnDownload}
-                    closeDialog={mockOnCloseDialog}
-                />
-            </TranslationSeed>
-        </LocalAlertBannerProvider>
+        <TranslationSeed>
+            <AlertBannerProvider>
+                {isOpen && (
+                    <LocalAlertBannerProvider>
+                        <DownloadReasonForm
+                            onDownload={mockOnDownload}
+                            closeDialog={() => {
+                                mockOnCloseDialog()
+                                setOpen(false)
+                            }}
+                        />
+                    </LocalAlertBannerProvider>
+                )}
+            </AlertBannerProvider>
+        </TranslationSeed>
     )
 }
 
@@ -48,7 +57,7 @@ describe('<DownloadReasonForm/>', () => {
         expect(mockOnCloseDialog).not.toHaveBeenCalled()
     })
 
-    it('shows success banner after successful submission and close the dialog', async () => {
+    it('keeps the success banner visible after the dialog closes', async () => {
         vi.spyOn(axiosInstance, 'post').mockResolvedValue({
             data: { msg: 'success' },
         })
@@ -76,6 +85,8 @@ describe('<DownloadReasonForm/>', () => {
 
         expect(mockOnDownload).toBeCalled()
         expect(mockOnCloseDialog).toBeCalled()
+        expect(screen.queryByLabelText(/Full Name/i)).not.toBeInTheDocument()
+        expect(screen.getByTestId('banner')).not.toHaveClass('banner--inline')
     })
 
     it('shows error banner after failed submission', async () => {
@@ -106,6 +117,29 @@ describe('<DownloadReasonForm/>', () => {
 
         expect(mockOnDownload).not.toBeCalled()
         expect(mockOnCloseDialog).not.toBeCalled()
+    })
+
+    it('keeps the dialog open without showing success if the download fails', async () => {
+        vi.spyOn(axiosInstance, 'post').mockResolvedValue({
+            data: { msg: 'success' },
+        })
+        mockOnDownload.mockRejectedValueOnce(new Error('Download failed'))
+        render(<ComponentUnderTest />)
+
+        fireEvent.change(screen.getByLabelText(/Full Name/i), {
+            target: { value: 'John Doe' },
+        })
+        fireEvent.change(screen.getByLabelText(/Email Address/i), {
+            target: { value: 'john@example.com' },
+        })
+        fireEvent.change(screen.getByLabelText(/Message/i), {
+            target: { value: 'Hello, world!' },
+        })
+        fireEvent.click(screen.getByRole('button', { name: /Download/i }))
+
+        expect(await screen.findByRole('alert')).toHaveClass('banner--inline')
+        expect(screen.queryByRole('status')).not.toBeInTheDocument()
+        expect(mockOnCloseDialog).not.toHaveBeenCalled()
     })
 
     it('shows error banner after api fails', async () => {
