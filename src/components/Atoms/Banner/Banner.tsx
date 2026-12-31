@@ -1,28 +1,13 @@
 import React from 'react'
 import { useAlertBanner } from '../../../context/AlertBannerContext'
-import DismissButton from '../DismissButton/DismissButton'
-import './Banner.css'
+import BannerContent from './BannerContent'
 
-export type BannerStatus = 'success' | 'neutral' | 'error'
+export type { AlertType as BannerStatus } from '../../../hooks/useAlertBannerState'
 
 const Banner = () => {
-    const { type, message, isAlertBannerVisible, hideAlertBanner } =
-        useAlertBanner()
+    const alertBanner = useAlertBanner()
 
-    if (!isAlertBannerVisible) return null
-
-    return (
-        <div
-            className={`default-text banner ${type}-banner mb-2`}
-            role="alertdialog"
-            data-testid="banner"
-        >
-            <div className="banner-text" role="alert">
-                {message}
-            </div>
-            <DismissButton onClick={hideAlertBanner} />
-        </div>
-    )
+    return <BannerContent alertBanner={alertBanner} />
 }
 
 export default Banner

@@ -1,26 +1,11 @@
 import React from 'react'
 import { useLocaleAlertBanner } from '../../../context/LocalAlertBannerContext'
-import DismissButton from '../DismissButton/DismissButton'
-import './LocalBanner.css'
+import BannerContent from '../Banner/BannerContent'
 
 const LocalBanner = () => {
-    const { type, message, isAlertBannerVisible, hideAlertBanner } =
-        useLocaleAlertBanner()
+    const alertBanner = useLocaleAlertBanner()
 
-    if (!isAlertBannerVisible) return null
-
-    return (
-        <div
-            className={`default-text local-banner ${type}-banner mb-2`}
-            role="alertdialog"
-            data-testid="banner"
-        >
-            <div className="banner-text" role="alert">
-                {message}
-            </div>
-            <DismissButton onClick={hideAlertBanner} />
-        </div>
-    )
+    return <BannerContent alertBanner={alertBanner} inline />
 }
 
 export default LocalBanner

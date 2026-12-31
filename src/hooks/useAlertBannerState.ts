@@ -1,11 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
 
-export type AlertType = 'success' | 'info' | 'error'
+export type AlertType = 'success' | 'info' | 'warning' | 'error'
 
 export interface AlertBannerState {
     isAlertBannerVisible: boolean
     type: AlertType
     message: string
+    alertId: number
     showAlertBanner: (type: AlertType, message: string) => void
     hideAlertBanner: () => void
 }
@@ -15,12 +16,14 @@ export const useAlertBannerState = (): AlertBannerState => {
     const [isAlertBannerVisible, setVisible] = useState(false)
     const [type, setType] = useState<AlertType>('info')
     const [message, setMessage] = useState('')
+    const [alertId, setAlertId] = useState(0)
 
     const showAlertBanner = useCallback(
         (nextType: AlertType, nextMessage: string) => {
             setVisible(true)
             setType(nextType)
             setMessage(nextMessage)
+            setAlertId((id) => id + 1)
         },
         []
     )
@@ -32,9 +35,17 @@ export const useAlertBannerState = (): AlertBannerState => {
             isAlertBannerVisible,
             type,
             message,
+            alertId,
             showAlertBanner,
             hideAlertBanner,
         }),
-        [isAlertBannerVisible, type, message, showAlertBanner, hideAlertBanner]
+        [
+            isAlertBannerVisible,
+            type,
+            message,
+            alertId,
+            showAlertBanner,
+            hideAlertBanner,
+        ]
     )
 }
